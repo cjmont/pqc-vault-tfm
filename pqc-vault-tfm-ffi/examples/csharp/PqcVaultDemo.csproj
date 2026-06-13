@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Copia la libreria nativa junto al ejecutable -->
+  <ItemGroup>
+    <None Include="../../target/release/pqc_vault_ffi.dll" Condition="Exists('../../target/release/pqc_vault_ffi.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>pqc_vault_ffi.dll</Link>
+    </None>
+    <None Include="../../target/release/libpqc_vault_ffi.so" Condition="Exists('../../target/release/libpqc_vault_ffi.so')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>libpqc_vault_ffi.so</Link>
+    </None>
+  </ItemGroup>
+
+</Project>

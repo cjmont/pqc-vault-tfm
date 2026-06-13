@@ -1,0 +1,38 @@
+# --- Rust ---
+target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# --- Node ---
+node_modules/
+*.tgz
+npm-debug.log*
+.npmrc
+
+# --- WebAssembly build output (the demo's committed copy lives in docs/) ---
+pqc-vault-tfm-wasm/pkg/
+pqc-vault-tfm-wasm/pkg-node/
+pqc-vault-tfm-wasm/pkg-web/
+
+# --- .NET ---
+**/bin/
+**/obj/
+
+# --- Editors / OS ---
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# --- Claude Code harness ---
+.claude/
+
+# --- Local scratch dirs ---
+_*/
+
+# --- Thesis PDF (large binary). Delete this line to include it in the repo. ---
+*.pdf
+
+# --- Internal deploy guide (kept local, not published) ---
+DEPLOYMENT.md

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>pqc-vault-tfm · live post-quantum demo</title>
+<meta name="description" content="Live browser demo of pqc-vault-tfm: post-quantum encryption (ML-KEM-768 + AES-256-GCM), ML-DSA-65 signatures, and BB84 quantum eavesdropping detection — running as WebAssembly." />
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#141a24; --panel2:#1b2330; --line:#2a3444;
+    --txt:#e6edf3; --dim:#8b98a9; --accent:#7c5cff; --accent2:#22d3ee;
+    --ok:#3fb950; --bad:#f85149; --warn:#d29922;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1a1530 0,var(--bg) 55%);
+    color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+  header{text-align:center;padding:28px 0 8px}
+  h1{font-size:2.1rem;margin:0 0 6px;letter-spacing:-.5px}
+  h1 .pq{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:var(--dim);font-size:1.05rem;margin:0 auto;max-width:620px}
+  .links{margin:16px 0 8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .links a{background:var(--panel);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:.9rem;color:var(--txt)}
+  .links a:hover{border-color:var(--accent);text-decoration:none}
+  .badge{display:inline-block;background:#221b3a;border:1px solid #3a2d63;color:#c7b8ff;font-size:.72rem;
+    padding:2px 9px;border-radius:999px;font-weight:600;letter-spacing:.3px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0;
+    box-shadow:0 10px 40px -20px #000}
+  .card h2{margin:0 0 4px;font-size:1.25rem;display:flex;align-items:center;gap:10px}
+  .card p.sub{margin:0 0 18px;color:var(--dim);font-size:.92rem}
+  label{display:block;font-size:.82rem;color:var(--dim);margin:14px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  textarea,input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:11px 13px;font-family:var(--mono);font-size:.9rem;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+  button{background:linear-gradient(90deg,var(--accent),#6344e0);color:#fff;border:0;border-radius:10px;
+    padding:10px 18px;font-weight:600;font-size:.92rem;cursor:pointer;transition:transform .05s}
+  button:hover{filter:brightness(1.1)}
+  button:active{transform:translateY(1px)}
+  button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  pre{background:#0a0d13;border:1px solid var(--line);border-radius:10px;padding:13px;overflow:auto;
+    font-family:var(--mono);font-size:.78rem;color:#a9d1ff;margin:12px 0 0;max-height:230px;white-space:pre-wrap;word-break:break-all}
+  .out{margin-top:14px;font-family:var(--mono);font-size:.9rem}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)} .dim{color:var(--dim)}
+  /* QBER meter */
+  .meter{position:relative;height:34px;background:#0a0d13;border:1px solid var(--line);border-radius:8px;margin:18px 0 6px;overflow:hidden}
+  .meter .fill{position:absolute;top:0;left:0;height:100%;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1);background:var(--ok)}
+  .meter .thresh{position:absolute;top:-6px;bottom:-6px;left:22%;width:2px;background:var(--warn)}
+  .meter .thlabel{position:absolute;top:-20px;left:22%;transform:translateX(-50%);font-size:.7rem;color:var(--warn)}
+  .verdict{font-size:1.15rem;font-weight:700;margin-top:8px}
+  .sliders{display:grid;grid-template-columns:1fr;gap:6px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .sval{font-family:var(--mono);color:var(--accent2)}
+  .pill{font-size:.74rem;color:var(--dim);font-family:var(--mono)}
+  footer{text-align:center;color:var(--dim);font-size:.85rem;margin-top:36px;border-top:1px solid var(--line);padding-top:20px}
+  .loading{opacity:.5;pointer-events:none}
+  .note{font-size:.8rem;color:var(--dim);background:#0f1622;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">WebAssembly · runs 100% in your browser</span>
+    <h1><span class="pq">pqc-vault-tfm</span></h1>
+    <p class="tag">Post-quantum encryption (ML-KEM-768 + AES-256-GCM), ML-DSA-65 signatures,
+      and a BB84 quantum-key-distribution simulation — the same Rust core that ships to crates.io and npm,
+      compiled to WASM. Nothing leaves this page.</p>
+    <div class="links">
+      <a href="https://www.npmjs.com/package/pqc-vault-tfm">📦 npm</a>
+      <a href="https://crates.io/crates/pqc-vault-tfm">🦀 crates.io</a>
+      <a href="https://github.com/cjmont/pqc-vault-tfm">⭐ GitHub</a>
+    </div>
+  </header>
+
+  <div id="boot" class="card"><p class="dim" style="margin:0">⏳ Loading WebAssembly module…</p></div>
+
+  <!-- ============ BB84: the hero ============ -->
+  <div class="card" id="bb84card" style="display:none">
+    <h2>🛰️ Catch the eavesdropper (BB84)</h2>
+    <p class="sub">Quantum key distribution: any attempt to spy on the channel disturbs the qubits and
+      raises the error rate (QBER). Above ~11% the protocol aborts. Drag the spy slider and watch.</p>
+    <div class="sliders">
+      <label>Eavesdropper activity (Eve intercepts) — <span class="sval" id="eveVal">0%</span></label>
+      <input type="range" id="eve" min="0" max="100" value="0" />
+      <label>Channel noise — <span class="sval" id="noiseVal">2%</span></label>
+      <input type="range" id="noise" min="0" max="20" value="2" />
+    </div>
+    <div class="row"><button id="runBb84">▶ Run BB84 (2000 qubits)</button>
+      <span class="pill" id="bb84meta"></span></div>
+
+    <div class="meter" title="QBER from 0% to 50%">
+      <div class="thresh"></div><div class="thlabel">11% threshold</div>
+      <div class="fill" id="qberFill"></div>
+    </div>
+    <div class="verdict" id="bb84verdict"><span class="dim">— run it —</span></div>
+  </div>
+
+  <!-- ============ Encryption ============ -->
+  <div class="card" id="enccard" style="display:none">
+    <h2>🔐 Encrypt to a public key</h2>
+    <p class="sub">Hybrid public-key encryption. Type a message, encrypt it toward a freshly generated
+      ML-KEM-768 public key, and decrypt it back. The sealed blob contains <b>no keys</b>.</p>
+    <label>Message</label>
+    <textarea id="plain" rows="2">Transfer 1000 EUR to account ES00 1234 5678 90</textarea>
+    <div class="row">
+      <button id="encBtn">🔒 Encrypt</button>
+      <button class="ghost" id="decBtn">🔓 Decrypt</button>
+      <span class="pill" id="encmeta"></span>
+    </div>
+    <pre id="sealedOut" style="display:none"></pre>
+    <div class="out" id="decOut"></div>
+  </div>
+
+  <!-- ============ Signature ============ -->
+  <div class="card" id="sigcard" style="display:none">
+    <h2>✍️ Sign &amp; verify (ML-DSA-65)</h2>
+    <p class="sub">Post-quantum digital signature with blockchain-style public verification. Sign a message,
+      then try editing it before verifying — tampering is detected.</p>
+    <label>Message to sign</label>
+    <input type="text" id="sigMsg" value="block #128: hash=0xabcd" />
+    <div class="row"><button id="signBtn">✍️ Sign</button><span class="pill" id="sigmeta"></span></div>
+    <label>Message to verify (edit me to tamper)</label>
+    <input type="text" id="verMsg" value="block #128: hash=0xabcd" />
+    <div class="row"><button class="ghost" id="verBtn">✅ Verify</button></div>
+    <div class="out" id="sigOut"></div>
+  </div>
+
+  <footer>
+    Built with <a href="https://github.com/cjmont/pqc-vault-tfm">pqc-vault-tfm</a> ·
+    NIST FIPS 203/204 · MIT · Master's Thesis (UNIR) by Carlos Julio Montaño Rivera.<br>
+    <span class="dim">Research / reference implementation — the BB84 layer is a software simulation, not real-hardware QKD.</span>
+  </footer>
+</div>
+
+<script type="module">
+  import init, { KeyPair, Signer, seal, verifySigned, runBb84 }
+    from './pqc_vault_tfm_wasm.js';
+
+  // ---- helpers -------------------------------------------------------------
+  const $ = (id) => document.getElementById(id);
+  const qberFromError = (msg) => {
+    const m = /QBER=([0-9.]+)/.exec(msg || '');
+    return m ? parseFloat(m[1]) : null;
+  };
+
+  async function main() {
+    await init();
+    $('boot').remove();
+    for (const id of ['bb84card', 'enccard', 'sigcard']) $(id).style.display = '';
+
+    // ---- BB84 hero ---------------------------------------------------------
+    const eve = $('eve'), noise = $('noise');
+    const syncLabels = () => {
+      $('eveVal').textContent = eve.value + '%';
+      $('noiseVal').textContent = noise.value + '%';
+    };
+    eve.addEventListener('input', syncLabels);
+    noise.addEventListener('input', syncLabels);
+    syncLabels();
+
+    $('runBb84').addEventListener('click', () => {
+      const evP = +eve.value / 100, nzP = +noise.value / 100;
+      const fill = $('qberFill'), verdict = $('bb84verdict'), meta = $('bb84meta');
+      let qber, detected = false, sifted = null;
+      try {
+        const r = JSON.parse(runBb84(2000, nzP, evP, 0.11));
+        qber = r.qber; sifted = r.sifted_bits;
+      } catch (e) {
+        detected = true;
+        qber = qberFromError(e.message);
+      }
+      // meter: map 0..0.5 QBER -> 0..100% width; threshold marker is at 0.11/0.5 = 22%
+      const pct = Math.min(100, (qber / 0.5) * 100);
+      fill.style.width = pct + '%';
+      fill.style.background = detected ? 'var(--bad)' : 'var(--ok)';
+      if (detected) {
+        verdict.innerHTML = `🚨 <span class="bad">EAVESDROPPER DETECTED</span> — protocol aborted ` +
+          `<span class="dim">(QBER ${(qber*100).toFixed(1)}% &gt; 11%)</span>`;
+        meta.textContent = 'no key distilled';
+      } else {
+        verdict.innerHTML = `✅ <span class="ok">CHANNEL SECURE</span> — 256-bit key distilled ` +
+          `<span class="dim">(QBER ${(qber*100).toFixed(1)}%)</span>`;
+        meta.textContent = sifted ? `${sifted} sifted bits` : '';
+      }
+    });
+
+    // ---- Encryption --------------------------------------------------------
+    let kp = new KeyPair();
+    let lastSealed = null;
+    $('encmeta').textContent = 'public key: ' + kp.publicKeyB64().slice(0, 22) + '…';
+
+    $('encBtn').addEventListener('click', () => {
+      lastSealed = seal(kp.publicKeyB64(), $('plain').value);
+      const o = $('sealedOut');
+      o.style.display = '';
+      o.textContent = JSON.stringify(JSON.parse(lastSealed), null, 2);
+      $('decOut').innerHTML = '<span class="dim">↑ ciphertext only — no keys inside. Now decrypt.</span>';
+    });
+    $('decBtn').addEventListener('click', () => {
+      if (!lastSealed) { $('decOut').innerHTML = '<span class="warn">Encrypt something first.</span>'; return; }
+      try {
+        const txt = kp.openText(lastSealed);
+        $('decOut').innerHTML = '🔓 <span class="ok">Decrypted:</span> ' +
+          txt.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+      } catch (e) {
+        $('decOut').innerHTML = '<span class="bad">' + e.message + '</span>';
+      }
+    });
+
+    // ---- Signature ---------------------------------------------------------
+    const signer = new Signer();
+    let lastSigned = null;
+    $('signBtn').addEventListener('click', () => {
+      lastSigned = signer.signRaw($('sigMsg').value);
+      $('verMsg').value = $('sigMsg').value;
+      $('sigmeta').textContent = 'signature: ' + JSON.parse(lastSigned).signature.slice(0, 22) + '… (3309 B)';
+      $('sigOut').innerHTML = '<span class="dim">Signed. Now verify (try editing the message first).</span>';
+    });
+    $('verBtn').addEventListener('click', () => {
+      if (!lastSigned) { $('sigOut').innerHTML = '<span class="warn">Sign a message first.</span>'; return; }
+      const ok = verifySigned($('verMsg').value, lastSigned);
+      $('sigOut').innerHTML = ok
+        ? '✅ <span class="ok">Valid signature.</span>'
+        : '❌ <span class="bad">Invalid — the message was tampered with.</span>';
+    });
+  }
+
+  main().catch(e => {
+    document.getElementById('boot').innerHTML =
+      '<p class="bad" style="margin:0">Failed to load WASM: ' + e.message + '</p>';
+  });
+</script>
+</body>
+</html>

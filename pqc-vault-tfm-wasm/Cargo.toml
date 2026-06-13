@@ -1,0 +1,22 @@
+[package]
+name = "pqc-vault-tfm-wasm"
+version = "0.1.1"
+edition = "2021"
+description = "WebAssembly bindings for pqc-vault-tfm: hybrid post-quantum encryption (BB84 + ML-KEM-768 + AES-256-GCM) and ML-DSA-65 signatures, same Rust core in browser and Node."
+license = "MIT"
+repository = "https://github.com/cjmont/pqc-vault-tfm"
+authors = ["Carlos Julio Montano Rivera <cjmont7@gmail.com>"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pqc-vault-tfm = { path = "../pqc-vault-tfm-core", version = "0.1.1" }
+wasm-bindgen = "0.2"
+base64 = "0.22"
+# Backend de getrandom para wasm32-unknown-unknown (navegador/Node via JS).
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[profile.release]
+opt-level = "s"
+lto = true

@@ -1,0 +1,22 @@
+[package]
+name = "pqc-vault-tfm-ffi"
+version = "0.1.1"
+edition = "2021"
+description = "C ABI for pqc-vault-tfm: post-quantum encryption (ML-KEM-768 + AES-256-GCM) and ML-DSA-65 signatures callable from Python, Java, C#, Go, C/C++ and any FFI-capable language."
+license = "MIT"
+repository = "https://github.com/cjmont/pqc-vault-tfm"
+authors = ["Carlos Julio Montano Rivera <cjmont7@gmail.com>"]
+publish = false
+
+[lib]
+name = "pqc_vault_ffi"
+crate-type = ["cdylib"]
+
+[dependencies]
+pqc-vault-tfm = { path = "../pqc-vault-tfm-core", version = "0.1.1" }
+serde_json = "1"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = true

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Nucleo Rust: compila y testea en los tres sistemas operativos.
+  rust-core:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test core
+        working-directory: pqc-vault-tfm-core
+        run: cargo test
+      - name: Tutorial snippets
+        working-directory: pqc-vault-tfm-core
+        run: cargo run --example tutorial_check
+
+  # Paquete Node JS puro: testea en Linux y Windows.
+  node-package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        working-directory: pqc-vault-tfm-js
+        run: |
+          npm ci
+          npm test
+
+  # WASM: compila los tres targets y prueba el de Node.
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install wasm-pack
+        run: npm i -g wasm-pack
+      - name: Build targets
+        working-directory: pqc-vault-tfm-wasm
+        run: |
+          wasm-pack build --target nodejs  --out-dir pkg-node --release
+          wasm-pack build --target bundler --out-dir pkg      --release
+          wasm-pack build --target web     --out-dir pkg-web  --release
+      - name: Smoke test (Node)
+        working-directory: pqc-vault-tfm-wasm
+        run: |
+          node -e "
+          const { KeyPair, seal, Signer, verifySigned } = require('./pkg-node/pqc_vault_tfm_wasm.js');
+          const kp = new KeyPair();
+          const sealed = seal(kp.publicKeyB64(), 'ci');
+          if (kp.openText(sealed) !== 'ci') process.exit(1);
+          const s = new Signer();
+          if (!verifySigned('m', s.signRaw('m'))) process.exit(1);
+          console.log('wasm ok');
+          "
+
+  # FFI: compila la libreria nativa en los tres SO y la prueba desde Python.
+  ffi:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build cdylib
+        working-directory: pqc-vault-tfm-ffi
+        run: cargo build --release
+      - name: Python demo (ctypes)
+        working-directory: pqc-vault-tfm-ffi/examples/python
+        run: python demo.py

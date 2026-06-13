@@ -1,0 +1,49 @@
+{
+  "name": "pqc-vault-tfm",
+  "version": "0.1.1",
+  "description": "Hybrid post-quantum library: BB84 QKD (simulated) + ML-KEM-768 + AES-256-GCM encryption and ML-DSA-65 digital signatures.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/demo.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "post-quantum",
+    "qkd",
+    "bb84",
+    "ml-kem",
+    "ml-dsa",
+    "kyber",
+    "dilithium",
+    "cryptography",
+    "blockchain"
+  ],
+  "author": "Carlos Julio Montano Rivera <cjmont7@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cjmont/pqc-vault-tfm.git"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.2.0",
+    "@noble/hashes": "^2.2.0",
+    "@noble/post-quantum": "^0.6.1"
+  }
+}

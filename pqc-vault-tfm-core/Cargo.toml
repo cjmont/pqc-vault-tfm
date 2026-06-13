@@ -1,0 +1,35 @@
+[package]
+name = "pqc-vault-tfm"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.85"
+description = "Hybrid post-quantum library: BB84 QKD (simulated) + ML-KEM-768 + AES-256-GCM encryption and ML-DSA-65 digital signatures."
+license = "MIT"
+repository = "https://github.com/cjmont/pqc-vault-tfm"
+documentation = "https://docs.rs/pqc-vault-tfm"
+readme = "README.md"
+keywords = ["post-quantum", "qkd", "ml-kem", "ml-dsa", "cryptography"]
+categories = ["cryptography", "no-std"]
+authors = ["Carlos Julio Montano Rivera <cjmont7@gmail.com>"]
+exclude = ["/.github", "/_*"]
+
+[dependencies]
+ml-kem = { version = "0.3.2", features = ["getrandom"] }
+ml-dsa = { version = "0.1.1", features = ["getrandom"] }
+aes-gcm = { version = "0.10.3", default-features = false, features = ["aes", "alloc"] }
+sha2 = "0.10"
+getrandom = "0.4"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "crypto_bench"
+harness = false
+
+[profile.release]
+opt-level = 3
+lto = true

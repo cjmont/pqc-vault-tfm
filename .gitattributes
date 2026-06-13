@@ -1,0 +1,6 @@
+# Normalize text files to LF in the repository (consistent across platforms).
+* text=auto eol=lf
+
+# Treat build/binary artifacts as binary (never line-ending convert).
+*.wasm binary
+*.pdf binary
