@@ -6,6 +6,7 @@
 [![crates.io](https://img.shields.io/crates/v/pqc-vault-tfm?logo=rust&label=crates.io)](https://crates.io/crates/pqc-vault-tfm)
 [![CI](https://github.com/cjmont/pqc-vault-tfm/actions/workflows/ci.yml/badge.svg)](https://github.com/cjmont/pqc-vault-tfm/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21202153.svg)](https://doi.org/10.5281/zenodo.21202153)
 
 > 🔴 **[Demo en vivo en el navegador →](https://cjmont.github.io/pqc-vault-tfm/)** — mira a BB84 detectar a un espía en tiempo real, cifra y firma, todo ejecutándose como WebAssembly en tu navegador.
 

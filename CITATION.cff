@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "pqc-vault-tfm"
+abstract: >-
+  Hybrid post-quantum encryption and digital-signature library integrating the
+  BB84 quantum key distribution protocol (simulated) with ML-KEM-768 (FIPS 203),
+  ML-DSA-65 (FIPS 204) and AES-256-GCM. Distributed for Rust (crates.io),
+  JavaScript (npm), WebAssembly, and via a C ABI for Python, Java, C# and Go.
+type: software
+authors:
+  - family-names: "Montaño Rivera"
+    given-names: "Carlos Julio"
+version: "0.1.1"
+date-released: "2026-06-13"
+license: MIT
+doi: "10.5281/zenodo.21202153"
+repository-code: "https://github.com/cjmont/pqc-vault-tfm"
+url: "https://cjmont.github.io/pqc-vault-tfm/"
+keywords:
+  - post-quantum cryptography
+  - quantum key distribution
+  - BB84
+  - ML-KEM
+  - ML-DSA
+  - WebAssembly
+  - blockchain
+  - fintech

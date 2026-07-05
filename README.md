@@ -6,6 +6,7 @@
 [![crates.io](https://img.shields.io/crates/v/pqc-vault-tfm?logo=rust&label=crates.io)](https://crates.io/crates/pqc-vault-tfm)
 [![CI](https://github.com/cjmont/pqc-vault-tfm/actions/workflows/ci.yml/badge.svg)](https://github.com/cjmont/pqc-vault-tfm/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21202153.svg)](https://doi.org/10.5281/zenodo.21202153)
 
 > 🔴 **[Live browser demo →](https://cjmont.github.io/pqc-vault-tfm/)** — watch BB84 detect an eavesdropper in real time, encrypt and sign, all running as WebAssembly in your browser.
 
